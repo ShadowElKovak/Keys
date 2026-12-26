@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import { config } from './config.js';
 
 export const KEY_PREFIX = 'KOVAK_';
-export const KEY_REGEX = /^KOVAK_[0-9a-f]{24}$/;
+// Keys normalizadas são sempre minúsculas ("kovak_" + 24 hex); a entrada do usuário é normalizada.
+export const KEY_REGEX = /^kovak_[0-9a-f]{24}$/;
 export const KEY_HEX_LENGTH = 24;
 
 /** Gera uma key criptograficamente segura: KOVAK_ + 24 caracteres hex (96 bits). */
