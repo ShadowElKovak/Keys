@@ -7,6 +7,7 @@ import {
   normalizeKey,
   normalizeDeviceId,
   isValidIdentifier,
+  devicePseudonym,
 } from './security.js';
 import { getSettings } from './settings.js';
 import { logAuth, logSecurity } from './audit.js';
@@ -49,6 +50,20 @@ export async function isBlacklisted({ deviceId = null, userId = null, ip = null,
   return null;
 }
 
+async function upsertDeviceRow(deviceId, userId, ip) {
+  if (!deviceId) return;
+  await query(
+    `INSERT INTO devices (device_id, pseudonym, user_id, last_seen_at, last_ip)
+     VALUES ($1, $2, $3, NOW(), $4)
+     ON CONFLICT (device_id) DO UPDATE SET
+       last_seen_at = NOW(),
+       last_ip = COALESCE(EXCLUDED.last_ip, devices.last_ip),
+       user_id = COALESCE(EXCLUDED.user_id, devices.user_id),
+       pseudonym = EXCLUDED.pseudonym`,
+    [deviceId, devicePseudonym(deviceId), userId || null, ip || null],
+  );
+}
+
 export async function createKeyRecord({
   deviceId = null,
   userId = null,
@@ -81,6 +96,7 @@ export async function createKeyRecord({
          RETURNING *`,
         [hash, prefix, deviceId, userId, type, source, expiresAt, ip, notes, sessionId],
       );
+      await upsertDeviceRow(deviceId, userId, ip);
       return { plainKey, record: res.rows[0] };
     } catch (err) {
       if (String(err.message || '').includes('duplicate key')) continue;
@@ -196,6 +212,7 @@ export async function verifyKey({ key, deviceId = null, userId = null, ip = null
     'UPDATE keys SET last_verified_at = NOW(), verify_count = verify_count + 1 WHERE id = $1 RETURNING last_verified_at, verify_count',
     [record.id],
   );
+  await upsertDeviceRow(dev || record.device_id, uid || record.user_id, ip);
   await logAuth({
     ...baseLog,
     key_id: record.id,
