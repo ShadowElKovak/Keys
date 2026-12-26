@@ -24,6 +24,10 @@ export function normalizeKey(key) {
   return typeof key === 'string' ? key.trim() : '';
 }
 
+export function normalizeDeviceId(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 export function hashKey(key) {
   return sha256(normalizeKey(key));
 }
@@ -181,8 +185,9 @@ export function parseCookies(req) {
   return out;
 }
 
-export function serializeCookie(name, value, { maxAgeMs = 0, secure = false } = {}) {
-  const parts = [`${name}=${encodeURIComponent(value)}`, 'Path=/', 'HttpOnly', 'SameSite=Strict'];
+export function serializeCookie(name, value, { maxAgeMs = 0, secure = false, httpOnly = true } = {}) {
+  const parts = [`${name}=${encodeURIComponent(value)}`, 'Path=/', 'SameSite=Strict'];
+  if (httpOnly) parts.push('HttpOnly');
   if (maxAgeMs > 0) parts.push(`Max-Age=${Math.floor(maxAgeMs / 1000)}`);
   if (maxAgeMs <= 0) parts.push('Max-Age=0');
   if (secure) parts.push('Secure');
