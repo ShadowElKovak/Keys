@@ -17,11 +17,12 @@ export function normalizeKey(input) {
   return KEY_REGEX.test(normalized) ? normalized : null;
 }
 
-/** Armazenagem: somente o hash SHA-256 (com pepper opcional) da key é persistido. */
-export function hashKey(normalizedKey) {
+/** Armazenagem: somente o hash SHA-256 (com pepper opcional) da key normalizada é persistido. */
+export function hashKey(key) {
+  const normalized = String(key).trim().toLowerCase();
   const hash = crypto.createHash('sha256');
   if (config.keyPepper) hash.update(`${config.keyPepper}:`);
-  hash.update(normalizedKey);
+  hash.update(normalized);
   return hash.digest('hex');
 }
 
