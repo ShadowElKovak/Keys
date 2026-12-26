@@ -7,6 +7,7 @@ import {
   KEY_REGEX,
   keyPrefix,
   hashKey,
+  sha256,
   turnstileActive,
 } from '../security.js';
 import { getSettings } from '../settings.js';
@@ -133,7 +134,7 @@ export function createPublicRouter({ limiters }) {
       let appName = typeof body.appName === 'string' ? body.appName.slice(0, 80) : null;
       const apiKeyHeader = req.get('x-api-key');
       if (apiKeyHeader) {
-        const cred = await one('SELECT * FROM api_credentials WHERE key_hash = $1', [sha256Hex(apiKeyHeader)]);
+        const cred = await one('SELECT * FROM api_credentials WHERE key_hash = $1', [sha256(apiKeyHeader)]);
         if (!cred || cred.revoked_at) {
           await logSecurity({
             event_type: 'invalid_api_credential',
@@ -229,9 +230,4 @@ export function createPublicRouter({ limiters }) {
   });
 
   return router;
-}
-
-import { sha256 } from '../security.js';
-function sha256Hex(value) {
-  return sha256(value);
 }
