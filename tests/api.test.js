@@ -46,7 +46,7 @@ async function call(endpoint, { method = 'GET', body, ip, cookie } = {}) {
   } catch {
     data = null;
   }
-  return { status: res.status, data, setCookie: res.headers.get('set-cookie') };
+  return { status: res.status, data, setCookie: res.headers.get('set-cookie'), allow: res.headers.get('allow') };
 }
 
 before(async () => {
@@ -134,6 +134,14 @@ test('POST /api/verify aceita key com espaços/minúsculas (normalização no se
   });
   assert.equal(res.status, 200);
   assert.equal(res.data.status, true);
+});
+
+test('GET /api/verify responde 405 com Allow: POST e reason method_not_allowed', async () => {
+  const res = await call('/api/verify');
+  assert.equal(res.status, 405);
+  assert.equal(res.allow, 'POST');
+  assert.equal(res.data.status, false);
+  assert.equal(res.data.reason, 'method_not_allowed');
 });
 
 test('POST /api/verify rejeita dispositivo errado com device_mismatch', async () => {

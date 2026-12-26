@@ -90,6 +90,7 @@ const REASONS = [
   { code: 'key_revoked', http: '401', desc: 'A key foi revogada pelo administrador.' },
   { code: 'key_expired', http: '401', desc: 'A validade de 24 horas expirou.' },
   { code: 'rate_limited', http: '429', desc: 'Limite de requisições excedido. Aguarde o período indicado em Retry-After.' },
+  { code: 'method_not_allowed', http: '405', desc: 'Método HTTP diferente de POST em /api/verify. O endpoint aceita apenas POST (cabeçalho Allow: POST).' },
 ];
 
 function EndpointHeader({ method, path, title }) {

@@ -170,6 +170,18 @@ export function publicRouter() {
     }
   });
 
+  // O contrato público de /api/verify é POST. Outros métodos recebem 405 com Allow: POST.
+  router.all('/verify', (req, res, next) => {
+    if (req.method === 'POST') return next();
+    res.set('Allow', 'POST');
+    return res.status(405).json({
+      status: false,
+      valid: false,
+      reason: 'method_not_allowed',
+      message: 'Use POST /api/verify com {"key": "KOVAK_...", "device_id": "..."} no corpo JSON.',
+    });
+  });
+
   /**
    * POST /api/verify
    * Verifica no servidor: existência da key (via hash), vínculo com o dispositivo,
